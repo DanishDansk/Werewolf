@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Werewolf Table</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src https://*.supabase.co; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Grenze+Gotisch:wght@500;700&family=Cinzel:wght@600;800&family=Cormorant+SC:wght@600;700&family=Alegreya+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: a woodcut scene on top, one narrow column like a hand of cards below; the page turns from ink night to parchment day with the phase. */
+:root{
+  color-scheme:dark;
+  --bg:#17152a; --bg2:#211f40; --ink:#ece5d2; --dim:#a39fbd; --line:#3a3763;
+  --lantern:#e3a53c; --blood:#cf4a35; --moss:#7fae7a; --seer:#8fa8e8;
+  --on-accent:#1b1404; --par:#ecdfbf; --black:#1a1612;
+  --display:"Grenze Gotisch","Luminari","Georgia",serif;
+  --body:"Alegreya Sans","Segoe UI",system-ui,sans-serif;
+}
+body[data-time="day"]{
+  color-scheme:light;
+  --bg:#ecdfbf; --bg2:#f5ecd4; --ink:#1a1612; --dim:#5f5a4c; --line:#1a1612;
+  --lantern:#8a4f08; --blood:#a8301e; --moss:#3f7340; --seer:#3d57a8;
+  --on-accent:#fff8e8;
+}
+body{--cardbg:#ecdfbf;--cardink:#1a1612;--cardline:#1a1612;--backbg:#1a1612;--backink:#ecdfbf}
+body[data-theme="blood"]{color-scheme:dark;--bg:#07080c;--bg2:#12141b;--ink:#e4dccb;--dim:#a39c8c;--line:#4a4130;--lantern:#c9a45a;--blood:#e0412c;--moss:#8fb58a;--seer:#9db4ea;--on-accent:#120d03;--display:"Cinzel",Georgia,serif;--cardbg:#0a0b10;--cardink:#e4dccb;--cardline:#8a7448;--backbg:#0a0b10;--backink:#8a7448}
+body[data-theme="blood"][data-time="day"]{color-scheme:dark;--bg:#23262c;--bg2:#30343b;--ink:#f1ece0;--dim:#bdb8aa;--line:#6a6252;--lantern:#e9cf95;--on-accent:#1a1405}
+body[data-theme="tarot"]{color-scheme:dark;--bg:#1c2340;--bg2:#263058;--ink:#f2e8cf;--dim:#b9b6a6;--line:#c9a045;--lantern:#c9a045;--blood:#e0705f;--moss:#8fb58a;--seer:#9db4ea;--on-accent:#1c2340;--display:"Cormorant SC",Georgia,serif;--cardbg:#f2e8cf;--cardink:#1c2340;--cardline:#1c2340;--backbg:#f2e8cf;--backink:#1c2340}
+body[data-theme="tarot"][data-time="day"]{color-scheme:light;--bg:#f2e8cf;--bg2:#fbf4e2;--ink:#1c2340;--dim:#565a72;--line:#1c2340;--lantern:#7a5a0c;--blood:#a8362c;--moss:#3f7340;--seer:#3d57a8;--on-accent:#fff8e8}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:400 17px/1.45 var(--body);transition:background .6s,color .6s}
+.wrap{max-width:600px;margin:0 auto}
+#scene{aspect-ratio:16/9;max-height:250px;width:100%;overflow:hidden;border-bottom:3px solid var(--black);background:var(--bg2)}
+#scene svg{width:100%;height:100%;display:block}
+#app{padding:18px 16px 64px;display:flex;flex-direction:column;gap:18px}
+h1,h2,h3{font-family:var(--display);font-weight:700;margin:0;text-wrap:balance;line-height:1.05}
+h1{font-size:54px;letter-spacing:.5px}
+h2{font-size:36px}
+h3{font-size:24px;font-weight:500}
+p{margin:0}
+.dim{color:var(--dim)}
+.small{font-size:15px}
+.eyebrow{font:700 13px/1 var(--body);letter-spacing:.14em;text-transform:uppercase;color:var(--lantern)}
+.stack{display:flex;flex-direction:column;gap:12px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.between{justify-content:space-between}
+.panel{background:var(--bg2);border:1px solid var(--line);border-radius:6px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.script{font-family:var(--display);font-weight:500;font-size:22px;line-height:1.2;border-left:3px solid var(--lantern);padding-left:12px}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+.btn{background:var(--lantern);color:var(--on-accent);border:0;border-radius:4px;padding:12px 18px;font-weight:700;min-height:46px}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn.danger{background:var(--blood);color:#fff}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.link{background:none;border:0;padding:4px 0;color:var(--dim);text-decoration:underline;font-size:15px;text-align:left}
+:focus-visible{outline:2px solid var(--lantern);outline-offset:2px}
+input[type=text]{background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:11px 12px;min-height:46px;flex:1;min-width:0}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{background:transparent;border:1px solid var(--line);border-radius:999px;padding:8px 14px;min-height:40px;display:inline-flex;gap:8px;align-items:center}
+.chip[aria-pressed="true"]{background:var(--lantern);color:var(--on-accent);border-color:var(--lantern);font-weight:700}
+.chip:disabled{opacity:.4;text-decoration:line-through;cursor:not-allowed}
+.count{font-variant-numeric:tabular-nums;font-weight:700}
+.list{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.list>*{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px 14px;background:var(--bg2);border:0;border-top:1px solid var(--line);text-align:left;width:100%;min-height:50px}
+.list>*:first-child{border-top:0}
+.list>button[aria-pressed="true"]{box-shadow:inset 5px 0 0 var(--lantern);font-weight:700}
+.dead{color:var(--dim);text-decoration:line-through}
+.tag{font:700 12px/1 var(--body);letter-spacing:.08em;text-transform:uppercase;padding:5px 8px;border-radius:3px;border:1px solid currentColor;white-space:nowrap;display:inline-block}
+.tag.wolf{color:var(--blood)} .tag.doc{color:var(--moss)} .tag.seer{color:var(--seer)} .tag.vil{color:var(--dim)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
+.seat{background:var(--bg2);border:1px solid var(--line);border-radius:6px;padding:10px;display:flex;flex-direction:column;gap:6px;align-items:flex-start;overflow-wrap:anywhere}
+.seat.out{opacity:.55}
+.stamp{display:inline-flex;align-items:center;justify-content:center;background:var(--par);border:1.5px solid var(--black);border-radius:50%;padding:4px;flex:none;vertical-align:middle}
+.stamp svg{display:block}
+body[data-theme="blood"] .stamp{background:#0a0b10;border-color:#8a7448}
+body[data-theme="tarot"] .stamp{background:#f2e8cf;border-color:#c9a045;box-shadow:0 0 0 1.5px #1c2340}
+.news{display:flex;gap:12px;align-items:center}
+.big{font-family:var(--display);font-size:28px;font-weight:500;line-height:1.15}
+/* the role card: always ink on parchment, like the printed deck */
+.card{user-select:none;-webkit-user-select:none;touch-action:none;width:100%;border-radius:14px;min-height:230px;padding:14px;display:flex;flex-direction:column;gap:8px;justify-content:center;align-items:center;text-align:center;background:var(--backbg);color:var(--backink);border:3px solid var(--backink)}
+.card.up{background:var(--cardbg);color:var(--cardink);border-color:var(--cardline)}
+.card svg{height:auto;max-width:100%}
+.card .back svg{width:150px}
+.card .art svg{width:170px}
+.card .rolename{font-family:var(--display);font-weight:700;font-size:42px;line-height:1}
+.card .extra{font-size:16px;text-align:left;align-self:stretch;border-top:1.5px solid var(--cardline);padding-top:8px}
+.howcards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.howcard{background:var(--cardbg);color:var(--cardink);border:2px solid var(--cardline);border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:6px;align-items:center;text-align:center}
+.howcard svg{width:110px;height:auto;max-width:100%}
+.howcard b{font-family:var(--display);font-size:22px}
+.stepper{display:flex;align-items:center;gap:10px}
+.stepper button{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:transparent;font-size:20px;line-height:1}
+.note{border:1px dashed var(--line);border-radius:6px;padding:10px 12px;font-size:15px;color:var(--dim)}
+.timer{font:700 32px/1 var(--body);font-variant-numeric:tabular-nums}
+.recap{display:flex;flex-direction:column;gap:10px;font-size:16px}
+.recap b{font-family:var(--display);font-size:20px;font-weight:700}
+#trans{position:fixed;inset:0;background:var(--bg);color:var(--ink);display:none;flex-direction:column;align-items:center;justify-content:center;gap:18px;z-index:10;text-align:center;padding:24px}
+#trans.on{display:flex;animation:fade 2.2s both}
+#trans .stamp{padding:14px}
+@keyframes fade{0%{opacity:0}15%{opacity:1}80%{opacity:1}100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.rcard.flip{animation:none}body{transition:none}#trans.on{animation:none}}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:-6px}
+.bar button{background:none;border:0;min-height:44px;padding:0 2px;font-weight:700;color:var(--ink);display:inline-flex;align-items:center;gap:6px}
+.bar button:hover{color:var(--lantern)}
+.status{display:inline-flex;align-items:center;gap:10px;flex-wrap:wrap}
+.status b{font-family:var(--display);font-size:22px;line-height:1}
+.facts{display:grid;grid-template-columns:auto 1fr;gap:6px 18px;margin:0}
+.facts dt{color:var(--dim)}
+.facts dd{margin:0;font-weight:700}
+.deck{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:8px}
+.mini,.rcard{background:var(--cardbg);color:var(--cardink);border:2px solid var(--cardline);border-radius:8px;padding:8px;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;font-size:14px;overflow-wrap:anywhere}
+.mini svg{width:60px;height:auto}
+.reveal{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:10px}
+.rcard svg{width:72px;height:auto}
+.rcard b{font-size:16px}
+.rcard.out{opacity:.72}
+.rcard.flip{animation:flipin .5s both}
+@keyframes flipin{from{transform:rotateY(90deg);opacity:0}to{transform:none;opacity:1}}
+.qr{width:96px;height:96px;background:#fff;padding:4px;border-radius:4px;flex:none}
+.qr svg{width:100%;height:100%;display:block}
+.menu{display:flex;flex-direction:column;gap:12px;width:100%;max-width:380px}
+body[data-screen="title"] #app{align-items:center;text-align:center;gap:22px}
+body[data-screen="title"] h1{font-size:64px}
+@media (min-width:900px){
+  .wrap{max-width:none;margin:0}
+  #scene{position:fixed;left:0;top:0;width:calc(100% - 600px);height:100%;max-height:none;aspect-ratio:auto;border:0;border-right:3px solid var(--black)}
+  #app{margin-left:calc(100% - 600px);width:600px;min-height:100dvh;padding:48px 56px 64px}
+  body[data-screen="title"] #app{justify-content:center}
+  body[data-screen="title"] h1{font-size:84px}
+}
+@media (max-width:400px){h1{font-size:44px}.card .rolename{font-size:36px}}
+.bar button{white-space:nowrap}
+.bar .lang svg{display:block}
+.bar .lang[aria-pressed="false"]{opacity:.6}
+.bar .lang{border:1px solid var(--line);border-radius:6px;padding:0 9px;min-height:32px;font-size:13px;letter-spacing:.06em}
+</style>
+</head>
+<body data-time="night">
+<div class="wrap"><div id="scene"></div><main id="app"></main></div>
+<div id="trans" role="status" aria-live="polite"></div>
+<script src="config.js"></script>
+<script src="supabase.js"></script>
+<script src="qrcode.js"></script>
+<script src="art.js"></script>
+<script src="i18n.js"></script>
+<script src="sound.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
